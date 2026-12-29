@@ -36,6 +36,18 @@ b.addEventListener('click',function(e){e.preventDefault();var r=window.matchMedi
     return !first;
   }
   function show(text,fail){msg.textContent=text; msg.hidden=false; msg.classList.toggle('fail',!!fail);}
+  /* 접수 완료 레이어: 5분 동안 폼 위를 덮습니다. 새로고침해도 같은 브라우저에서는 남은 시간만큼 유지됩니다. */
+  var LOCK_MS=5*60*1000, LOCK_KEY='rostraFormLockUntil', lockBox=document.getElementById('form-lock'), lockTimer;
+  function setControls(off){Array.prototype.forEach.call(form.elements,function(el){if(el.type!=='hidden') el.disabled=off;});}
+  function unlock(){lockBox.hidden=true; setControls(false); try{localStorage.removeItem(LOCK_KEY)}catch(_){} }
+  function lock(until, fresh){
+    var left=until-Date.now(); if(left<=0){unlock(); return;}
+    try{localStorage.setItem(LOCK_KEY,String(until))}catch(_){}
+    lockBox.hidden=false; setControls(true);
+    if(fresh){var bx=lockBox.querySelector('.lock-box'); bx.focus({preventScroll:true}); bx.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+    clearTimeout(lockTimer); lockTimer=setTimeout(unlock,left);
+  }
+  try{var saved=+localStorage.getItem(LOCK_KEY); if(saved) lock(saved,false);}catch(_){}
   form.addEventListener('submit',function(e){
     e.preventDefault(); msg.hidden=true;
     if(!validate()) return;
@@ -44,8 +56,8 @@ b.addEventListener('click',function(e){e.preventDefault();var r=window.matchMedi
     btn.disabled=true; btn.textContent='보내는 중…';
     fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)})
       .then(function(r){return r.json().then(function(j){if(!r.ok||!j.success) throw new Error(j.message||r.status); return j;});})
-      .then(function(){form.reset(); selColor(); show('상담 신청이 접수되었습니다. 확인 후 연락드리겠습니다.');})
+      .then(function(){form.reset(); selColor(); lock(Date.now()+LOCK_MS, true);})
       .catch(function(err){console.error(err); show('전송에 실패했습니다. 잠시 후 다시 시도하시거나 전화·이메일로 문의해 주세요.',true);})
-      .then(function(){btn.disabled=false; btn.textContent=btnText;});
+      .then(function(){btn.textContent=btnText; if(lockBox.hidden) btn.disabled=false;});
   });
 })();

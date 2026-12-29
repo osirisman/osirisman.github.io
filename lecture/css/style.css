@@ -208,3 +208,11 @@ button.btn:disabled{opacity:.6;cursor:wait}
 .form-msg{font-size:15px;color:var(--amber)}
 .form-msg.fail{color:var(--rec)}
 @media (max-width:760px){.agree-note{margin-top:-8px}}
+/* 접수 완료 레이어 (폼 위를 덮는 사각형 박스) */
+form{position:relative}
+.form-lock{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(23,21,19,.84);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border-radius:8px}
+.form-lock[hidden]{display:none}
+.lock-box{width:100%;max-width:440px;background:var(--bg2);border:1px solid var(--amber);border-radius:8px;padding:44px 32px;text-align:center;outline:none}
+.lock-title{font-size:20px;font-weight:500;line-height:1.6;color:var(--text)}
+.lock-sub{margin-top:14px;font-size:15px;color:var(--amber)}
+@media (max-width:760px){.lock-box{padding:32px 20px}.lock-title{font-size:18px}}
