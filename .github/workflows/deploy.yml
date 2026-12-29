@@ -2,6 +2,7 @@
 # main 브랜치에 올릴 때마다 두 사이트를 함께 만들어 https://osirisman.github.io 에 올립니다.
 #   - 목록 페이지: 저장소 루트의 index.html, hub.css
 #   - 드론 홈페이지: drone/ 폴더를 빌드한 결과를 /drone/ 아래에 올림
+#   - 강의촬영 홈페이지: lecture/ 폴더를 그대로 /lecture/ 아래에 올림 (빌드 없음, README.md는 제외)
 name: Deploy to GitHub Pages
 
 on:
@@ -38,6 +39,9 @@ jobs:
           mkdir -p _site/drone
           cp index.html hub.css _site/
           cp -r drone/dist/. _site/drone/
+          mkdir -p _site/lecture
+          cp -r lecture/. _site/lecture/
+          rm -f _site/lecture/README.md
       - name: 배포 파일 업로드
         uses: actions/upload-pages-artifact@v3
         with:
